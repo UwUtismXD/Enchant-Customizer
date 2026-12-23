@@ -1,0 +1,19 @@
+{
+	"required": true,
+	"package": "com.uwutismxd.enchantcustomizer.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientLanguageAccessor",
+		"ClientLanguageMixin",
+		"CreativeModeTabsAccessor",
+		"EnchantmentDescriptionsModMixin",
+		"EnchantmentNameMixin",
+		"ItemEnchantmentsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

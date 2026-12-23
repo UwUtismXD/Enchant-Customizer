@@ -1,0 +1,40 @@
+{
+	"schemaVersion": 1,
+	"id": "enchant-customizer",
+	"version": "${version}",
+	"name": "Enchant Customizer",
+	"description": "Change the max level and conflicts of any enchantment, modded ones included, from an in-game menu.",
+	"authors": [
+		"UwUtismXD"
+	],
+	"license": "MIT",
+	"icon": "assets/enchant-customizer/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.uwutismxd.enchantcustomizer.EnchantCustomizer"
+		],
+		"client": [
+			"com.uwutismxd.enchantcustomizer.client.EnchantCustomizerClient"
+		]
+	},
+	"mixins": [
+		"enchant-customizer.mixins.json",
+		{
+			"config": "enchant-customizer.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"breaks": {
+		"enchant-customiser": "*"
+	},
+	"suggests": {
+		"enchantinginfuser": "*"
+	}
+}

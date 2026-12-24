@@ -4,11 +4,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.uwutismxd.enchantcustomizer.ConfigFile;
 import com.uwutismxd.enchantcustomizer.EnchantCustomizer;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -32,6 +34,7 @@ public record LookSettings(Map<Identifier, Style> styles, Map<Identifier, String
 	private static final ConfigFile<LookSettings> FILE = new ConfigFile<>(EnchantCustomizer.MOD_ID + "-client.json", CODEC, DEFAULT);
 	private static volatile LookSettings current = DEFAULT;
 	private static volatile Map<String, String> translations = Map.of();
+	private static final ThreadLocal<Boolean> IGNORE_EDITS = ThreadLocal.withInitial(() -> false);
 
 	public LookSettings {
 		styles = Collections.unmodifiableMap(new TreeMap<>(styles));
@@ -42,9 +45,21 @@ public record LookSettings(Map<Identifier, Style> styles, Map<Identifier, String
 		return current;
 	}
 
-	/** Translation key -> custom description, so anything that shows enchantment descriptions uses ours. */
-	public static Map<String, String> translations() {
-		return translations;
+	/** @return the custom description for a translation key, so anything that shows enchantment descriptions uses ours */
+	public static @Nullable String translation(String key) {
+		String text = translations.get(key);
+		return text == null || IGNORE_EDITS.get() ? null : text;
+	}
+
+	/** Runs something that needs the original descriptions, as if nothing had been edited. */
+	static <T> T withoutEdits(Supplier<T> action) {
+		IGNORE_EDITS.set(true);
+
+		try {
+			return action.get();
+		} finally {
+			IGNORE_EDITS.set(false);
+		}
 	}
 
 	static void load() {

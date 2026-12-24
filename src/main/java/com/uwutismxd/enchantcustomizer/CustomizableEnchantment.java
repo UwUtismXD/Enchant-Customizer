@@ -17,6 +17,9 @@ public interface CustomizableEnchantment {
 	 */
 	void enchantcustomizer$setOverrides(int maxLevel, Map<Identifier, Boolean> conflicts, Map<InfuserTable, Boolean> infusers);
 
+	/** @return the max level someone picked, or 0 if it's the default */
+	int enchantcustomizer$maxLevelOverride();
+
 	Map<Identifier, Boolean> enchantcustomizer$conflicts();
 
 	/** @return whether the infuser offers this enchantment, or null for the default */

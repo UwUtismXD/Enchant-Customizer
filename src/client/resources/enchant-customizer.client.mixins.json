@@ -3,11 +3,11 @@
 	"package": "com.uwutismxd.enchantcustomizer.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ClientLanguageAccessor",
 		"ClientLanguageMixin",
 		"CreativeModeTabsAccessor",
 		"EnchantmentDescriptionsModMixin",
 		"EnchantmentNameMixin",
+		"EnchantmentLevelEntryMixin",
 		"ItemEnchantmentsMixin"
 	],
 	"injectors": {

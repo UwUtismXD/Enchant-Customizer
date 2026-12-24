@@ -3,7 +3,6 @@ package com.uwutismxd.enchantcustomizer.client;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.uwutismxd.enchantcustomizer.client.mixin.ClientLanguageAccessor;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Holder;
@@ -31,19 +30,17 @@ public final class Descriptions {
 
 	/** The text from whichever mod provides it, ignoring the player's edits. */
 	static @Nullable String getDefault(Holder<Enchantment> enchantment, int level) {
-		if (!(Language.getInstance() instanceof ClientLanguageAccessor language)) {
-			return null;
-		}
+		return LookSettings.withoutEdits(() -> {
+			Language language = Language.getInstance();
 
-		for (String key : keys(enchantment, level)) {
-			String text = language.enchantcustomizer$storage().get(key);
-
-			if (text != null) {
-				return text;
+			for (String key : keys(enchantment, level)) {
+				if (language.has(key)) {
+					return language.getOrDefault(key);
+				}
 			}
-		}
 
-		return null;
+			return null;
+		});
 	}
 
 	private static List<String> keys(Holder<Enchantment> enchantment, int level) {

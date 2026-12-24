@@ -2,20 +2,21 @@ package com.uwutismxd.enchantcustomizer.mixin;
 
 import java.util.Map;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.uwutismxd.enchantcustomizer.CustomizableEnchantment;
 import com.uwutismxd.enchantcustomizer.InfuserTable;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-@Mixin(Enchantment.class)
+/** Wraps whole methods so other mods that return early can't skip the player's settings. */
+@Mixin(value = Enchantment.class, priority = 2000)
 public abstract class EnchantmentMixin implements CustomizableEnchantment {
 	@Unique
 	private volatile int enchantcustomizer$maxLevel;
@@ -38,26 +39,34 @@ public abstract class EnchantmentMixin implements CustomizableEnchantment {
 	}
 
 	@Override
+	public int enchantcustomizer$maxLevelOverride() {
+		return this.enchantcustomizer$maxLevel;
+	}
+
+	@Override
 	public Map<Identifier, Boolean> enchantcustomizer$conflicts() {
 		Map<Identifier, Boolean> conflicts = this.enchantcustomizer$conflicts;
 		return conflicts == null ? Map.of() : conflicts;
 	}
 
-	@ModifyReturnValue(method = "getMaxLevel", at = @At("RETURN"))
-	private int enchantcustomizer$overrideMaxLevel(int original) {
+	@WrapMethod(method = "getMaxLevel")
+	private int enchantcustomizer$overrideMaxLevel(Operation<Integer> original) {
 		int override = this.enchantcustomizer$maxLevel;
-		return override > 0 ? override : original;
+		return override > 0 ? override : original.call();
 	}
 
-	@ModifyReturnValue(method = "areCompatible", at = @At("RETURN"))
-	private static boolean enchantcustomizer$overrideConflict(boolean original, Holder<Enchantment> enchantment, Holder<Enchantment> other) {
+	@WrapMethod(method = "areCompatible")
+	private static boolean enchantcustomizer$overrideConflict(Holder<Enchantment> enchantment, Holder<Enchantment> other, Operation<Boolean> original) {
 		Map<Identifier, Boolean> conflicts = CustomizableEnchantment.of(enchantment).enchantcustomizer$conflicts();
 
-		if (conflicts.isEmpty() || enchantment.equals(other)) {
-			return original;
+		if (!conflicts.isEmpty() && !enchantment.equals(other)) {
+			Boolean conflict = other.unwrapKey().map(key -> conflicts.get(key.identifier())).orElse(null);
+
+			if (conflict != null) {
+				return !conflict;
+			}
 		}
 
-		Boolean conflict = other.unwrapKey().map(key -> conflicts.get(key.identifier())).orElse(null);
-		return conflict == null ? original : !conflict;
+		return original.call(enchantment, other);
 	}
 }

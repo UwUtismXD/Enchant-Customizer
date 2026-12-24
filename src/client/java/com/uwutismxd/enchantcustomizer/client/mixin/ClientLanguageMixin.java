@@ -1,23 +1,24 @@
 package com.uwutismxd.enchantcustomizer.client.mixin;
 
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.uwutismxd.enchantcustomizer.client.LookSettings;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
 
 import net.minecraft.client.resources.language.ClientLanguage;
 
 /** Swaps in edited descriptions wherever the game or another mod looks them up. */
-@Mixin(ClientLanguage.class)
+@Mixin(value = ClientLanguage.class, priority = 2000)
 public abstract class ClientLanguageMixin {
-	@ModifyReturnValue(method = "getOrDefault", at = @At("RETURN"))
-	private String enchantcustomizer$useCustomDescription(String original, String key, String defaultValue) {
-		return LookSettings.translations().getOrDefault(key, original);
+	@WrapMethod(method = "getOrDefault")
+	private String enchantcustomizer$useCustomDescription(String key, String defaultValue, Operation<String> original) {
+		String custom = LookSettings.translation(key);
+		return custom != null ? custom : original.call(key, defaultValue);
 	}
 
-	@ModifyReturnValue(method = "has", at = @At("RETURN"))
-	private boolean enchantcustomizer$hasCustomDescription(boolean original, String key) {
-		return original || LookSettings.translations().containsKey(key);
+	@WrapMethod(method = "has")
+	private boolean enchantcustomizer$hasCustomDescription(String key, Operation<Boolean> original) {
+		return LookSettings.translation(key) != null || original.call(key);
 	}
 }
